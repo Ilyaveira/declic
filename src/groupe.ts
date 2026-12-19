@@ -43,7 +43,6 @@ export function ouvrirGroupe(message = ""): void {
       h("button", { class: "cta", onclick: () => { const n = prenom(); if (n) heberger(n); } }, "Créer une partie")),
     h("section", { class: "carte" },
       h("h2", {}, "Rejoindre une partie"),
-      !banque.estOuverte() && h("p", { class: "petit" }, "Demandez le code de 4 lettres à la personne qui a créé la partie. Pas besoin du mot secret."),
       h("div", { class: "rangee" }, code,
         h("button", { class: "cta", onclick: () => {
           const n = prenom();
@@ -62,7 +61,7 @@ export function ouvrirGroupe(message = ""): void {
 
 function attente(texte: string): void {
   ecran(h("section", { class: "carte centre" }, h("p", {}, texte), h("div", { class: "sablier" }, "⏳")),
-    h("button", { class: "secondaire", onclick: () => ouvrirGroupe() }, "Annuler"));
+    h("button", { class: "secondaire", onclick: () => retourGroupe() }, "Annuler"));
 }
 
 /* ---------- Hôte ---------- */
@@ -133,18 +132,30 @@ async function entrer(code: string, nom: string, auto = true): Promise<void> {
         if (auto && msg !== "L'hôte a fermé la partie.") { setTimeout(() => void entrer(code, nom, false), 1500); return; }
         ecran(h("section", { class: "carte centre" }, h("p", {}, msg)),
           h("button", { class: "cta", onclick: () => entrer(code, nom) }, "Se reconnecter"),
-          h("button", { class: "secondaire", onclick: () => ouvrirGroupe() }, "Retour"));
+          h("button", { class: "secondaire", onclick: () => retourGroupe() }, "Retour"));
       },
     });
     role = "invite";
     garderEcranAllume();
     if (!auto) toast("Reconnecté !");
   } catch (e) {
-    ouvrirGroupe((e as Error).message);
+    retourGroupe((e as Error).message);
   }
 }
 
+/** Depuis l'accueil : un invité (sans mot secret) rejoint une partie avec son code. */
+export function rejoindrePartie(code: string, nom: string): void {
+  mem.changerPrefs({ nom });
+  void entrer(code, nom);
+}
+
 /* ---------- Sortie ---------- */
+/** Après un échec ou un abandon : l'écran « À plusieurs » si les cartes sont ouvertes, sinon l'accueil (où l'invité tape le code). */
+function retourGroupe(message = ""): void {
+  if (banque.estOuverte()) { ouvrirGroupe(message); return; }
+  quitterSansNaviguer();
+  nav.accueil(message);
+}
 function quitterSansNaviguer(): void {
   if (tictac) clearInterval(tictac);
   tictac = null;

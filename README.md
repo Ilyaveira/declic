@@ -4,12 +4,14 @@
 
 ## Modes
 
-- **L'Atelier (solo)** : sessions du jour en répétition espacée (boîtes de Leitner), sessions par catégorie, défi 100 points, statistiques (par catégorie, par difficulté, sur 30 jours, points faibles), questions écartables, signalement d'erreurs.
+- **Le quiz (solo)** : 10 questions en répétition espacée (boîtes de Leitner), ou par catégorie ; statistiques (par catégorie, par difficulté, sur 30 jours, points faibles), questions écartables, signalement d'erreurs.
+- **Défis photo** : avant une sortie ou un voyage, on choisit des défis selon le contexte (vélo, voyage, ville, nature…), on peut en ajouter, et on les coche au fil du trajet.
 - **À plusieurs**, chacun sur son téléphone (code de salle de 4 lettres, sans compte) :
   - **Bluff** : on invente de fausses réponses crédibles, puis on vote pour la vraie.
   - **Il sait ou pas ?** : une personne sur la sellette, les autres parient sur sa réussite.
   - Les deux se jouent **avec les vraies cartes** (un lecteur lit à voix haute) ou **dans l'appli**.
   - **Chrono à anecdotes** : 30 s pour raconter, puis gong.
+  - Un invité rejoint en tapant le code de la partie directement sur l'écran d'accueil, sans mot secret.
 
 ## Les cartes et les droits d'auteur
 

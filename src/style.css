@@ -252,24 +252,26 @@ details summary { cursor: pointer; color: var(--doux); font-size: .88rem; }
 .pre { white-space: pre-wrap; font-size: .8rem; background: var(--fond); padding: 10px; border-radius: 10px; margin: 0; max-height: 240px; overflow: auto; }
 
 /* ---------- Modes solo ---------- */
-.grille-jeux { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.tuile-jeu { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; padding: 12px; border-radius: 14px; border: 1.5px solid var(--bord); background: var(--fond); cursor: pointer; }
-.tuile-jeu:disabled { opacity: .45; }
-.tuile-icone { font-size: 1.6rem; }
-.tuile-titre { font-weight: 700; }
-.tuile-sous { font-size: .78rem; color: var(--doux); }
-.qdj { flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; cursor: pointer; border-left: 5px solid #f0b400; font: inherit; color: inherit; }
-.qdj.faite { border-left-color: var(--juste); }
-.qdj-titre { font-weight: 700; font-size: 1.1rem; }
-.chrono div { background: linear-gradient(90deg, var(--faux), #f0b400, var(--juste)); transition: width .2s linear; }
-.menu-entete { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
-.menu-entete span { padding: 4px 10px; border-radius: 99px; background: var(--piste); font-size: .85rem; color: var(--doux); }
-.menu-entete span.en-cours { background: var(--accent-doux); color: var(--texte); font-weight: 700; }
-.menu-entete span.ok { background: var(--juste-fond); color: var(--juste); }
-.menu-entete span.ko { background: var(--faux-fond); color: var(--faux); }
-.parcours { display: flex; flex-wrap: wrap; gap: 4px; }
-.parcours span { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 8px; background: var(--piste); font-size: .95rem; opacity: .55; }
-.parcours span.passee { opacity: 1; background: var(--juste-fond); }
-.parcours span.actuelle { opacity: 1; outline: 2px solid var(--accent); background: var(--accent-doux); }
-.mission.faite { border-color: var(--juste); background: var(--juste-fond); }
 .lien-bouton.invite { display: block; margin: 4px auto 0; }
+
+/* ---------- Défis photo ---------- */
+.grand-bouton.defis { background: linear-gradient(135deg, #2e7d5b, #1f5f8b); }
+.champ-titre { font-weight: 600; margin: 14px 0 6px; }
+.ligne-carnet { display: flex; flex-direction: column; align-items: flex-start; width: 100%; text-align: left; background: var(--carte); border: 1px solid var(--bord); border-radius: 12px; padding: 12px 14px; margin-top: 8px; cursor: pointer; color: inherit; font: inherit; }
+.lc-titre { font-weight: 600; }
+.lc-sous { font-size: .85em; opacity: .75; }
+.defi-choix span { display: flex; flex-direction: column; gap: 2px; }
+.defi-choix small { opacity: .75; }
+.liste-perso { list-style: none; padding: 0; margin: 8px 0 0; }
+.liste-perso li { display: flex; justify-content: space-between; align-items: center; padding: 4px 0; }
+.pied-collant { position: sticky; bottom: 0; padding: 10px 0 14px; background: var(--fond); }
+.compteur { text-align: center; font-size: .9em; margin: 0 0 6px; }
+.liste-defis { list-style: none; padding: 0; margin: 0; }
+.liste-defis li { display: flex; gap: 12px; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid var(--bord); }
+.liste-defis li:last-child { border-bottom: none; }
+.liste-defis .case { flex: none; width: 34px; height: 34px; border-radius: 9px; border: 2px solid currentColor; background: transparent; font-size: 1.2em; font-weight: 700; color: inherit; cursor: pointer; }
+.liste-defis li.fait .case { background: var(--juste); border-color: var(--juste); color: #fff; }
+.liste-defis li.fait .defi-titre { text-decoration: line-through; opacity: .7; }
+.defi-titre { display: block; font-weight: 600; }
+.date-fait { display: block; opacity: .7; }
+.liste-defis details summary { font-size: .85em; opacity: .8; cursor: pointer; }

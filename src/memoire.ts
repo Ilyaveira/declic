@@ -84,13 +84,6 @@ export function signaler(sig: Omit<Signalement, "date">): void {
 export const signalements = (): Signalement[] => m.signalements;
 export function viderSignalements(): void { m.signalements = []; sauver(); }
 
-export const defiRecord = () => m.defiRecord;
-export function noterDefi(nbQuestions: number): boolean {
-  const record = m.defiRecord === null || nbQuestions < m.defiRecord;
-  if (record) { m.defiRecord = nbQuestions; sauver(); }
-  return record;
-}
-
 export function noterVuesGroupe(ids: string[]): void {
   const t = Date.now();
   for (const id of ids) m.groupeVues[id] = t;

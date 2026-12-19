@@ -1,7 +1,7 @@
 // Service worker de Déclic : rend l'app installable et jouable hors ligne (sauf les parties à plusieurs).
 // Pages et paquet de cartes : réseau d'abord (pour recevoir les mises à jour), cache en secours.
 // Fichiers statiques (noms versionnés par Vite) : cache d'abord.
-const CACHE = "declic-v4";
+const CACHE = "declic-v5";
 const RESEAU_D_ABORD = ["cartes.enc.json"];
 
 self.addEventListener("install", (e) => {
