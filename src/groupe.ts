@@ -36,12 +36,14 @@ export function ouvrirGroupe(message = ""): void {
     h("header", { class: "barre" }, h("button", { class: "retour", onclick: () => nav.accueil() }, "← Accueil"), h("h1", {}, "À plusieurs")),
     message && h("div", { class: "alerte" }, message),
     h("section", { class: "carte" }, h("label", { class: "champ" }, "Votre prénom", nom)),
-    h("section", { class: "carte" },
+    // Sans mot secret, on peut seulement rejoindre (décision de l'utilisatrice, voir docs/SPEC.md).
+    banque.estOuverte() && h("section", { class: "carte" },
       h("h2", {}, "Créer une partie"),
       h("p", { class: "petit" }, "Ce téléphone devient l'hôte : il doit rester allumé, l'appli ouverte, jusqu'à la fin. Il faut du réseau sur tous les téléphones."),
       h("button", { class: "cta", onclick: () => { const n = prenom(); if (n) heberger(n); } }, "Créer une partie")),
     h("section", { class: "carte" },
       h("h2", {}, "Rejoindre une partie"),
+      !banque.estOuverte() && h("p", { class: "petit" }, "Demandez le code de 4 lettres à la personne qui a créé la partie. Pas besoin du mot secret."),
       h("div", { class: "rangee" }, code,
         h("button", { class: "cta", onclick: () => {
           const n = prenom();

@@ -10,6 +10,7 @@ Appli pour un passionné de photo, à partir du jeu *Questions pour un·e photog
 ## Décisions de l'utilisatrice
 - Appli smartphone, PWA sur GitHub Pages (comme Kaléido, Listo, Mot de passe). Les joueurs n'ont pas de compte Claude ; pas d'IA pendant le jeu.
 - Droits : dépôt public, cartes chiffrées, déverrouillées par un mot secret ; version lisible dans un dépôt privé.
+- Accueil verrouillé (décision du 2026-12-19) : seul le mot secret est demandé ; un petit lien « Invité à une partie ? Rejoindre sans code » permet aux invités de rejoindre (pas de créer) une partie.
 - Solo tout numérique, avec statistiques de progression par catégorie. « Profession » l'intéresse moins : pas de questions Déclic dans cette catégorie ; catégories désactivables ; questions écartables.
 - Groupe : chacun son téléphone (PeerJS, comme Listo, qui fonctionne sur de vrais téléphones). Modes Bluff et Il sait ou pas ?, en version « avec les cartes » et « dans l'appli ».
 - Catégories Déclic ajoutées : Technique de prise de vue, Composition et regard, Images célèbres, Labo et tirage. L'oncle pratique surtout le numérique.

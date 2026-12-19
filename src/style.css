@@ -272,3 +272,4 @@ details summary { cursor: pointer; color: var(--doux); font-size: .88rem; }
 .parcours span.passee { opacity: 1; background: var(--juste-fond); }
 .parcours span.actuelle { opacity: 1; outline: 2px solid var(--accent); background: var(--accent-doux); }
 .mission.faite { border-color: var(--juste); background: var(--juste-fond); }
+.lien-bouton.invite { display: block; margin: 4px auto 0; }

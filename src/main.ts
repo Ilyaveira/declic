@@ -36,9 +36,10 @@ function accueil(): void {
         h("div", { class: "rangee" }, phrase, h("button", { class: "cta", onclick: () => void essayer() }, "Ouvrir")),
         erreur),
     ouverte && carteQuestionDuJour(),
-    h("button", { class: "grand-bouton groupe", onclick: () => ouvrirGroupe() },
-      h("span", { class: "gb-titre" }, "👥 À plusieurs"), h("span", { class: "gb-sous" }, "Bluff, Il sait ou pas ? · avec les cartes ou dans l'appli")),
-    !ouverte && h("p", { class: "petit centre" }, "Pour rejoindre une partie, pas besoin du mot secret."),
+    ouverte
+      ? h("button", { class: "grand-bouton groupe", onclick: () => ouvrirGroupe() },
+        h("span", { class: "gb-titre" }, "👥 À plusieurs"), h("span", { class: "gb-sous" }, "Bluff, Il sait ou pas ? · avec les cartes ou dans l'appli"))
+      : h("button", { class: "lien-bouton invite", onclick: () => ouvrirGroupe() }, "Invité à une partie ? Rejoindre sans code"),
     h("button", { class: "lien-bouton", onclick: () => ouvrirReglages() }, "⚙️ Réglages et sauvegarde"),
   );
 }
