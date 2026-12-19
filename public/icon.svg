@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="corps" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#4a4540"/><stop offset=".7" stop-color="#121110"/></radialGradient>
+    <radialGradient id="lumiere"><stop offset="0" stop-color="#ffb08f"/><stop offset=".55" stop-color="#d9481f"/><stop offset="1" stop-color="#5a1a08"/></radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="#121110"/>
+  <circle cx="256" cy="256" r="200" fill="url(#corps)"/>
+  <circle cx="256" cy="256" r="150" fill="#2a2622"/>
+  <g fill="#3a3530" transform="translate(256 256)">
+    <path d="M0 -150 L130 -75 L40 -20 Z"/>
+    <path d="M0 -150 L130 -75 L40 -20 Z" transform="rotate(120)"/>
+    <path d="M0 -150 L130 -75 L40 -20 Z" transform="rotate(240)"/>
+  </g>
+  <circle cx="256" cy="256" r="62" fill="url(#lumiere)"/>
+</svg>

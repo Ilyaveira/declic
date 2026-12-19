@@ -1,0 +1,22 @@
+{
+  "name": "declic",
+  "private": true,
+  "version": "0.2.0",
+  "description": "Déclic — le quiz photo, seul pour apprendre ou à plusieurs pour s'amuser",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "verifier": "node scripts/verifier-paquet.mjs",
+    "chiffrer": "node scripts/chiffrer.mjs",
+    "typecheck": "tsc --noEmit",
+    "build": "npm run verifier && tsc --noEmit && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "peerjs": "1.5.5"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.0",
+    "vite": "^8.0.0"
+  }
+}

@@ -1,0 +1,6 @@
+node_modules
+dist
+# Les cartes du jeu en clair ne vont JAMAIS dans ce dépôt public (droits de l'éditeur).
+cartes*.json
+!public/cartes.enc.json
+.env*
