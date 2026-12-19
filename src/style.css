@@ -275,3 +275,16 @@ details summary { cursor: pointer; color: var(--doux); font-size: .88rem; }
 .defi-titre { display: block; font-weight: 600; }
 .date-fait { display: block; opacity: .7; }
 .liste-defis details summary { font-size: .85em; opacity: .8; cursor: pointer; }
+
+/* ---------- Feuille de score ---------- */
+.puce-cat.choisie { outline: 3px solid var(--texte); outline-offset: 2px; }
+.points-choix button { flex: 1; font-size: 1.1rem; }
+.ligne-score { display: flex; flex-direction: column; gap: 8px; width: 100%; text-align: left; background: var(--carte); border: 1.5px solid var(--bord); border-radius: 14px; padding: 14px; margin-bottom: 10px; cursor: pointer; color: inherit; font: inherit; }
+.ligne-score.gagnant { border-color: var(--juste); background: var(--juste-fond); }
+.ls-haut { display: flex; justify-content: space-between; align-items: baseline; }
+.ls-nom { font-weight: 700; font-size: 1.15rem; }
+.ls-total { font-weight: 800; font-size: 1.3rem; }
+.ls-cats { display: flex; gap: 6px; }
+.ls-cat { flex: 1; text-align: center; padding: 6px 0; border-radius: 8px; border: 2px dashed var(--bord); opacity: .45; }
+.ls-cat.faite { border: 2px solid var(--cat); background: color-mix(in srgb, var(--cat) 22%, transparent); opacity: 1; }
+.alerte.victoire { font-weight: 700; text-align: center; }

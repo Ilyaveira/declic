@@ -11,6 +11,7 @@
   - **Il sait ou pas ?** : une personne sur la sellette, les autres parient sur sa réussite.
   - Les deux se jouent **avec les vraies cartes** (un lecteur lit à voix haute) ou **dans l'appli**.
   - **Chrono à anecdotes** : 30 s pour raconter, puis gong.
+  - **Feuille de score** sur un seul téléphone pour jouer avec la boîte (100 points et les 5 catégories).
   - Un invité rejoint en tapant le code de la partie directement sur l'écran d'accueil, sans mot secret.
 
 ## Les cartes et les droits d'auteur

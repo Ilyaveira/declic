@@ -8,6 +8,7 @@ import { creerSalle, rejoindre, type Salle, type Invite } from "./reseau";
 import { CATEGORIES, LETTRES } from "./categories";
 import { h, ecran, toast } from "./dom";
 import { nav } from "./nav";
+import { ouvrirScore } from "./score";
 import { enteteCarte, boutonChoix, sansPoint } from "./carte";
 
 let role: "hote" | "invite" | null = null;
@@ -51,6 +52,10 @@ export function ouvrirGroupe(message = ""): void {
           if (!/^[A-Z]{4}$/.test(c)) { toast("Le code fait 4 lettres."); return; }
           entrer(c, n);
         } }, "Rejoindre"))),
+    banque.estOuverte() && h("section", { class: "carte" },
+      h("h2", {}, "Un seul téléphone ?"),
+      h("p", { class: "petit" }, "Pour jouer avec la boîte sans que chacun sorte son portable : la feuille de score compte les points et les 5 catégories de chacun."),
+      h("button", { class: "secondaire", onclick: () => ouvrirScore(() => ouvrirGroupe()) }, "📝 Feuille de score")),
     h("section", { class: "carte regles" },
       h("h2", {}, "Les jeux"),
       h("p", {}, h("b", {}, "Bluff : "), "on invente de fausses réponses crédibles, puis chacun vote pour celle qu'il croit vraie. Pas besoin de s'y connaître pour gagner !"),

@@ -5,7 +5,7 @@ Appli pour un passionné de photo, à partir du jeu *Questions pour un·e photog
 ## Le jeu d'origine (observé sur les cartes)
 - 200 questions, 2 par carte, 100 cartes (toutes transcrites le 2026-12-19), 5 catégories : Histoire de la photographie, Photographes célèbres, Matériel et procédés, Profession photographe, Univers de la photographie.
 - QCM à 3 choix (A, B, C) ; 3, 5 ou 10 points selon la difficulté ; la bonne lettre est imprimée sur la carte.
-- Victoire à 100 points, en répondant dans les 5 catégories (dos de la boîte). Règles détaillées : non vues à ce jour.
+- Victoire à 100 points, en répondant dans les 5 catégories (dos de la boîte). Il n'existe pas d'autre règle : la boîte ne contient que les cartes (confirmé par l'utilisatrice le 2026-12-19).
 
 ## Décisions de l'utilisatrice
 - Appli smartphone, PWA sur GitHub Pages (comme Kaléido, Listo, Mot de passe). Les joueurs n'ont pas de compte Claude ; pas d'IA pendant le jeu.
@@ -16,7 +16,7 @@ Appli pour un passionné de photo, à partir du jeu *Questions pour un·e photog
 - Groupe : chacun son téléphone (PeerJS, comme Listo, qui fonctionne sur de vrais téléphones). Modes Bluff et Il sait ou pas ?, en version « avec les cartes » et « dans l'appli ».
 - Catégories Déclic ajoutées : Technique de prise de vue, Composition et regard, Images célèbres, Labo et tirage. L'oncle pratique surtout le numérique.
 - Images célèbres affichées dans l'appli seulement si libres de droits (Wikimedia Commons) ; sinon lien.
-- Ordre : V1 solo + stats + groupe (2 versions) ; V2 (2026-12-19) simplification du solo, défis photo en contexte, accueil à champ unique, compléments des cartes douteuses ; à venir : arbitre de la partie classique (attend la photo de la règle officielle), « Approfondir une carte » ; V3 questions supplémentaires sourcées.
+- Ordre : V1 solo + stats + groupe (2 versions) ; V2 (2026-12-19) simplification du solo, défis photo en contexte, accueil à champ unique, compléments des cartes douteuses ; feuille de score sur un seul téléphone (à la place de l'« arbitre », faute de règle officielle) ; à venir : « Approfondir une carte » ; V3 questions supplémentaires sourcées.
 - Solo (décision v2) : un seul mode quiz, sans jeux annexes (Question du jour, Contre-la-montre, Grand Tour, Menu dégustation, Défi 100 points et Défi de la sortie supprimés : « restons simple »).
 - Défis (décision v2) : pas de défis compétitifs ; des défis photo en contexte (« road trip vélo 3 jours avec des copains ») : on choisit des défis proposés selon le contexte, on peut en ajouter, on les coche au fil du voyage.
 
@@ -38,6 +38,7 @@ Appli pour un passionné de photo, à partir du jeu *Questions pour un·e photog
 - Défis rédigés pour Déclic : conseils de pratique, pas de faits à sourcer.
 
 ## Groupe
+- Feuille de score (`src/score.ts`), dans « À plusieurs » : un seul téléphone, 2 à 6 joueurs ; on touche un joueur, puis la catégorie et les points (3/5/10) d'une bonne réponse ; victoire = au moins 100 points et les 5 catégories (seule règle connue) ; annulation du dernier coup ; partie conservée sur le téléphone. Aucune règle inventée (ordre, lecteur, erreurs : au choix des joueurs).
 - L'hôte garde l'état ; chaque téléphone ne reçoit que sa vue (jamais la réponse avant le résultat). Moteur pur dans `src/jeux.ts`.
 - Bluff : vraie réponse +2 (expert désigné : +1) ; +1 par joueur piégé. Mode appli : les faux choix de la carte s'ajoutent (option, forcé si < 3 propositions). Mode cartes : lecteur tournant qui tape la vraie réponse et ne joue pas la manche ; 3 joueurs minimum.
 - Il sait ou pas ? : sellette tournante (ou fixe) ; bonne réponse = points de la carte ; pari gagné +3 ; un joker par partie (50/50 dans l'appli, le lecteur élimine une réponse avec les cartes). Sellette absente → manche annulée.
