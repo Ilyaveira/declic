@@ -66,6 +66,7 @@ export function ouvrirReglages(): void {
     h("section", { class: "carte petit" },
       h("p", {}, "Questions des cartes : « Questions pour un·e photographe — Le photo quiz », © Pyramyd éditions 2025 (textes : Mathieu Oui). Transcription chiffrée, réservée à un usage privé."),
       h("p", {}, "Compléments et questions marqués « Déclic » : rédigés pour l'appli, toujours avec leurs sources."),
+      h("p", {}, "Images : Wikimedia Commons, uniquement des œuvres libres (domaine public ou CC0), avec leur crédit et un lien vers leur page."),
       h("p", {}, `Déclic v${__VERSION__}`)),
   );
 }

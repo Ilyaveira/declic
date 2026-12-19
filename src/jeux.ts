@@ -226,7 +226,7 @@ export function appliquer(e: Etat, cid: string, a: Action, ctx: Contexte): strin
       if (r.mode === "bluff" || r.mode === "ilsait") g.mode = r.mode;
       if (r.source === "appli" || r.source === "cartes") g.source = r.source;
       if (typeof r.nb === "number" && [5, 10, 15, 20].includes(r.nb)) g.nb = r.nb;
-      if (Array.isArray(r.cats)) g.cats = r.cats.filter((c): c is CatId => typeof c === "string").slice(0, 9);
+      if (Array.isArray(r.cats)) g.cats = r.cats.filter((c): c is CatId => typeof c === "string").slice(0, 20);
       if (typeof r.leurresMaison === "boolean") g.leurresMaison = r.leurresMaison;
       if (typeof r.expert === "string" && (r.expert === "" || e.joueurs.some((j) => j.cid === r.expert))) g.expert = r.expert;
       if (typeof r.sellette === "string" && (r.sellette === "tour" || e.joueurs.some((j) => j.cid === r.sellette))) g.sellette = r.sellette;
@@ -389,7 +389,7 @@ export function tic(e: Etat, maintenant: number): boolean {
 }
 
 /* ---------- Vue d'un joueur ---------- */
-export interface VueQuestion { cat: CatId | null; q: string | null; points: number; choix: string[] | null; bonne: number | null }
+export interface VueQuestion { cat: CatId | null; q: string | null; points: number; choix: string[] | null; bonne: number | null; image?: Question["image"] }
 export interface Vue {
   phase: Etat["phase"];
   moi: string;
@@ -449,7 +449,7 @@ export function vue(e: Etat, cid: string, maintenant: number): Vue {
   if (!m) return v;
 
   if (m.type === "bluff") {
-    if (q) v.question = { cat: q.cat, q: q.q, points: q.points, choix: resultat ? q.choix : null, bonne: resultat ? q.bonne : null };
+    if (q) v.question = { cat: q.cat, q: q.q, points: q.points, choix: resultat ? q.choix : null, bonne: resultat ? q.bonne : null, image: q.image };
     v.bluff = {
       etape: m.etape, lecteur: m.lecteur, jeSuisLecteur: cid === m.lecteur, vraiSaisi: !!m.vrai,
       monLeurre: m.leurres[cid] ?? null,
@@ -465,7 +465,7 @@ export function vue(e: Etat, cid: string, maintenant: number): Vue {
     };
   } else {
     // Le lecteur voit la carte en main : dans l'appli, tout le monde voit la question et les choix, la réponse au résultat.
-    if (q) v.question = { cat: q.cat, q: q.q, points: q.points, choix: q.choix, bonne: resultat ? q.bonne : null };
+    if (q) v.question = { cat: q.cat, q: q.q, points: q.points, choix: q.choix, bonne: resultat ? q.bonne : null, image: q.image };
     const voitParis = resultat;
     const vals = Object.values(m.paris);
     v.ilsait = {

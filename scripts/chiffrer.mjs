@@ -1,17 +1,19 @@
 // Chiffre la banque en clair (dépôt privé) vers public/cartes.enc.json (dépôt public).
-// Usage : DECLIC_PHRASE="mot secret" node scripts/chiffrer.mjs ../declic-cartes/cartes.json
+// Usage : DECLIC_PHRASE="mot secret" node scripts/chiffrer.mjs ../declic-cartes/cartes.json ../declic-cartes/declic/*.json
+// Plusieurs fichiers possibles : leurs questions sont fusionnées puis validées ensemble (ids uniques).
 // AES-GCM 256 bits, clé dérivée du mot secret par PBKDF2-SHA-256.
 import { readFileSync, writeFileSync } from "node:fs";
 import { validerBanque, normaliserPhrase } from "./banque-regles.mjs";
 
 const ITERATIONS = 300_000;
-const [chemin] = process.argv.slice(2);
+const chemins = process.argv.slice(2);
 const phrase = process.env.DECLIC_PHRASE;
-if (!chemin || !phrase) {
-  console.error('Usage : DECLIC_PHRASE="mot secret" node scripts/chiffrer.mjs chemin/vers/cartes.json');
+if (!chemins.length || !phrase) {
+  console.error('Usage : DECLIC_PHRASE="mot secret" node scripts/chiffrer.mjs cartes.json [declic/*.json…]');
   process.exit(1);
 }
-const banque = JSON.parse(readFileSync(chemin, "utf8"));
+const fichiers = chemins.map((c) => JSON.parse(readFileSync(c, "utf8")));
+const banque = { version: Math.max(...fichiers.map((f) => f.version ?? 1)), questions: fichiers.flatMap((f) => f.questions ?? []) };
 const erreurs = validerBanque(banque);
 if (erreurs.length) {
   console.error(`✗ ${erreurs.length} erreur(s) dans la banque :\n- ` + erreurs.join("\n- "));

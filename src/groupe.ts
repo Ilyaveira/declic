@@ -323,7 +323,7 @@ function carteAppli(v: J.Vue, avecChoix: boolean): HTMLElement | null {
   const choix = avecChoix && q.choix ? h("div", { class: "choix-liste" }, q.choix.map((t, n) => boutonChoix(n, t, {
     disabled: true, class: `choix ${q.bonne === n ? "bon" : ""}`,
   }))) : null;
-  return h("article", { class: "carte jeu" }, enteteCarte({ cat: q.cat, points: q.points as 3 | 5 | 10, q: q.q }, v.reglages.mode === "bluff"), choix);
+  return h("article", { class: "carte jeu" }, enteteCarte({ cat: q.cat, points: q.points as 3 | 5 | 10, q: q.q, image: q.image }, v.reglages.mode === "bluff"), choix);
 }
 
 function champ(cle: string, placeholder: string, valider: (t: string) => void, libelle: string): HTMLElement {
@@ -397,7 +397,7 @@ function corpsIlSait(v: J.Vue): HTMLElement[] {
     if (!cartes && q) {
       // Choix cliquables seulement pour la sellette, au moment de répondre.
       const actif = s.jeSuisSellette && s.etape === "repondre";
-      out.push(h("article", { class: "carte jeu" }, enteteCarte({ cat: q.cat!, points: q.points as 3 | 5 | 10, q: q.q! }),
+      out.push(h("article", { class: "carte jeu" }, enteteCarte({ cat: q.cat!, points: q.points as 3 | 5 | 10, q: q.q!, image: q.image }),
         h("div", { class: "choix-liste" }, (q.choix ?? []).map((t, n) => boutonChoix(n, t, {
           disabled: !actif || s.masque === n, class: `choix ${s.masque === n ? "masque" : ""}`,
           onclick: () => agir({ t: "reponse", i: n }),
@@ -435,7 +435,7 @@ function corpsIlSait(v: J.Vue): HTMLElement[] {
     }
   } else {
     if (!cartes && q) {
-      out.push(h("article", { class: "carte jeu" }, enteteCarte({ cat: q.cat!, points: q.points as 3 | 5 | 10, q: q.q! }),
+      out.push(h("article", { class: "carte jeu" }, enteteCarte({ cat: q.cat!, points: q.points as 3 | 5 | 10, q: q.q!, image: q.image }),
         h("div", { class: "choix-liste" }, (q.choix ?? []).map((t, n) => boutonChoix(n, t, {
           disabled: true, class: `choix ${q.bonne === n ? "bon" : s.reponse === n ? "mauvais" : ""}`,
         })))));

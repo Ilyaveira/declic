@@ -16,7 +16,7 @@ Appli pour un passionné de photo, à partir du jeu *Questions pour un·e photog
 - Groupe : chacun son téléphone (PeerJS, comme Listo, qui fonctionne sur de vrais téléphones). Modes Bluff et Il sait ou pas ?, en version « avec les cartes » et « dans l'appli ».
 - Catégories Déclic ajoutées : Technique de prise de vue, Composition et regard, Images célèbres, Labo et tirage. L'oncle pratique surtout le numérique.
 - Images célèbres affichées dans l'appli seulement si libres de droits (Wikimedia Commons) ; sinon lien.
-- Ordre : V1 solo + stats + groupe (2 versions) ; V2 (2026-12-19) simplification du solo, défis photo en contexte, accueil à champ unique, compléments des cartes douteuses ; feuille de score sur un seul téléphone (à la place de l'« arbitre », faute de règle officielle) ; à venir : « Approfondir une carte » ; V3 questions supplémentaires sourcées.
+- Ordre : V1 solo + stats + groupe (2 versions) ; V2 (2026-12-19) simplification du solo, défis photo en contexte, accueil à champ unique, compléments des cartes douteuses ; feuille de score sur un seul téléphone (à la place de l'« arbitre », faute de règle officielle) ; V3 (2026-12-19) : 152 questions Déclic sourcées ; à venir : « Approfondir une carte ».
 - Solo (décision v2) : un seul mode quiz, sans jeux annexes (Question du jour, Contre-la-montre, Grand Tour, Menu dégustation, Défi 100 points et Défi de la sortie supprimés : « restons simple »).
 - Défis (décision v2) : pas de défis compétitifs ; des défis photo en contexte (« road trip vélo 3 jours avec des copains ») : on choisit des défis proposés selon le contexte, on peut en ajouter, on les coche au fil du voyage.
 
@@ -25,7 +25,9 @@ Appli pour un passionné de photo, à partir du jeu *Questions pour un·e photog
 - **Pratique** (comment on fait une photo) : Technique de prise de vue, Composition et regard, Labo et tirage.
 - **Culture et société** (ce que la photo est, fait et change) : Images célèbres (l'image elle-même), Peinture et photographie (représentation du réel avant et après la photo), Photo et société (effets, photojournalisme, témoin de l'Histoire, réseaux sociaux), Photo et justice (preuve, police scientifique, droit à l'image ; aspects juridiques des deepfakes), Photo et IA (images générées, deepfakes, retouche automatique).
 - **Passions**, croisées avec la photo (choix de l'utilisatrice) : Vélo et photo, Cuisine et photo.
-- Seules les 5 de la boîte ont des questions pour l'instant ; les autres arrivent en V3 (questions sourcées).
+- Questions Déclic (V3, `declic-cartes/declic/*.json`, consignes dans `docs/CONSIGNES-QUESTIONS.md`) : 12 par nouvelle catégorie, 8 de plus dans Histoire, Photographes, Matériel et Univers, aucune dans Profession ; chacune a un complément sourcé (pages lues en entier).
+- Répartition visée : bonnes réponses équilibrées entre A, B et C ; points ≈ 40 % à 3, 40 % à 5, 20 % à 10 ; la bonne réponse ne doit pas être nettement plus longue que les autres choix.
+- Images : Wikimedia Commons, libres en France (auteur mort depuis plus de 70 ans, ou CC0) ; crédit et licence affichés ; pas d'image dont le crédit donne la réponse ; image écartée si le statut en France est incertain (ex. « Lever de Terre », NASA). Les images ne sont pas en cache hors connexion : une nouvelle tentative, puis un message à la place.
 
 ## Solo (Le quiz)
 - Boîtes de Leitner 1 à 5 ; délais 0, 1, 3, 7, 21 jours ; erreur → boîte 1 ; maîtrisée = boîte ≥ 4.
@@ -49,4 +51,5 @@ Appli pour un passionné de photo, à partir du jeu *Questions pour un·e photog
 - Solo : mauvais puis bon mot secret, session de 10, signalement, question écartée, stats, défi (aucune erreur console).
 - Groupe à 3 : salon, Bluff dans l'appli (leurres, vote, résultat, anecdote), classement, Il sait ou pas ? avec les cartes (paris, joker, verdict), départ brutal d'un joueur détecté.
 - V2 : accueil (mauvaise saisie, code de partie → prénom, mot secret), quiz par catégorie avec affichage d'un complément, carnet de défis complet (création, choix, défi perso, coches, ajout), échec de connexion d'un invité → retour à l'accueil avec message.
+- V3 : les 15 catégories dans le quiz, images chargées en solo, compléments affichés, image transmise aux invités en partie « Il sait ou pas ? » dans l'appli.
 - Non testé : vrais téléphones, service cloud PeerJS (inaccessible depuis l'environnement de développement).

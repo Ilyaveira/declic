@@ -4,7 +4,7 @@
 
 ## Modes
 
-- **Le quiz (solo)** : 10 questions en répétition espacée (boîtes de Leitner), ou par catégorie ; statistiques (par catégorie, par difficulté, sur 30 jours, points faibles), questions écartables, signalement d'erreurs.
+- **Le quiz (solo)** : 352 questions (200 de la boîte, 152 écrites et sourcées pour Déclic, dans 15 catégories) ; 10 questions en répétition espacée (boîtes de Leitner), ou par catégorie ; statistiques (par catégorie, par difficulté, sur 30 jours, points faibles), questions écartables, signalement d'erreurs.
 - **Défis photo** : avant une sortie ou un voyage, on choisit des défis selon le contexte (vélo, voyage, ville, nature…), on peut en ajouter, et on les coche au fil du trajet.
 - **À plusieurs**, chacun sur son téléphone (code de salle de 4 lettres, sans compte) :
   - **Bluff** : on invente de fausses réponses crédibles, puis on vote pour la vraie.
@@ -21,7 +21,7 @@ Les questions de la boîte *Questions pour un·e photographe* (© Pyramyd éditi
 Mettre à jour les cartes :
 
 ```bash
-DECLIC_PHRASE="le mot secret" npm run chiffrer -- ../declic-cartes/cartes.json
+DECLIC_PHRASE="le mot secret" npm run chiffrer -- ../declic-cartes/cartes.json ../declic-cartes/declic/*.json
 ```
 
 Le script valide la banque (`scripts/banque-regles.mjs`) avant de chiffrer. Ensuite, incrémenter `declic-vN` dans `public/sw.js`.

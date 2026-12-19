@@ -122,6 +122,7 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); ou
 .enonce { font-size: 1.22rem; font-weight: 700; padding: 18px 16px 14px; }
 .image-libre { margin: 0; }
 .image-libre img { width: 100%; max-height: 300px; object-fit: contain; background: #000; display: block; }
+.image-absente { margin: 0; padding: 24px 16px; background: #222; color: #ddd; font-size: .85rem; text-align: center; }
 .image-libre figcaption { font-size: .75rem; color: var(--doux); padding: 4px 16px 0; }
 .choix-liste { display: flex; flex-direction: column; gap: 8px; padding: 0 12px 14px; }
 .carte .choix-liste { padding-left: 0; padding-right: 0; }

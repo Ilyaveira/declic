@@ -58,8 +58,7 @@ export function ouvrirQuiz(): void {
               jouerSession(s.length ? s : melanger(dansCat).slice(0, TAILLE_SESSION), c.nom, ouvrirQuiz);
             },
           }, h("span", {}, `${c.icone} ${c.court}`), h("small", {}, dansCat.length ? `${maitrisees}/${dansCat.length} maîtrisées` : "toutes écartées"));
-        })),
-      CATEGORIES.some((c) => !banque.parCategorie(c.id).length) && h("p", { class: "petit" }, "D'autres catégories arrivent : technique, composition, images célèbres, peinture, société, justice, IA, vélo, cuisine…")),
+        }))),
     h("button", { class: "secondaire", onclick: () => ouvrirStats(ouvrirQuiz) }, "📊 Mes statistiques"),
     h("button", { class: "lien-bouton", onclick: () => choisirCategories() }, "Choisir les catégories du quiz"),
   );
@@ -72,7 +71,7 @@ function choisirCategories(): void {
     h("p", { class: "petit" }, "Les catégories décochées n'apparaissent plus dans le quiz ni dans les statistiques."),
     h("div", { class: "liste-coches" }, CATEGORIES.map((c) => h("label", { class: "coche" },
       h("input", { type: "checkbox", checked: actives.has(c.id), onchange: (e: Event) => { (e.target as HTMLInputElement).checked ? actives.add(c.id) : actives.delete(c.id); } }),
-      ` ${c.icone} ${c.nom}`, !c.boite && h("small", {}, " (questions Déclic, à venir)")))),
+      ` ${c.icone} ${c.nom}`, !c.boite && h("small", {}, " (questions Déclic)")))),
     h("button", { class: "cta", onclick: () => {
       if (!actives.size) { toast("Gardez au moins une catégorie."); return; }
       mem.changerPrefs({ catsSolo: CATEGORIES.map((c) => c.id).filter((id) => actives.has(id)) });

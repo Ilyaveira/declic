@@ -15,8 +15,14 @@ export function enteteCarte(q: Pick<Question, "cat" | "points" | "q" | "image">,
 }
 
 function image(i: NonNullable<Question["image"]>): HTMLElement {
-  return h("figure", { class: "image-libre" },
-    h("img", { src: i.url, alt: "", loading: "lazy" }),
+  let essais = 0;
+  const img = h("img", { src: i.url, alt: "", loading: "lazy" });
+  // Image hébergée par Wikimedia (pas en cache hors connexion) : une nouvelle tentative, puis un message à la place.
+  img.addEventListener("error", () => {
+    if (essais++ < 1) { setTimeout(() => { img.src = i.url; }, 2000); return; }
+    img.replaceWith(h("p", { class: "image-absente" }, "Image non chargée (connexion ?) : voir la source ci-dessous."));
+  });
+  return h("figure", { class: "image-libre" }, img,
     h("figcaption", {}, `${i.credit} · ${i.licence} · `, lien(i.page, "source")));
 }
 
