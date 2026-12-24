@@ -289,3 +289,15 @@ details summary { cursor: pointer; color: var(--doux); font-size: .88rem; }
 .ls-cat { flex: 1; text-align: center; padding: 6px 0; border-radius: 8px; border: 2px dashed var(--bord); opacity: .45; }
 .ls-cat.faite { border: 2px solid var(--cat); background: color-mix(in srgb, var(--cat) 22%, transparent); opacity: 1; }
 .alerte.victoire { font-weight: 700; text-align: center; }
+
+/* À plusieurs : jeux sur un seul téléphone */
+.pile { display: flex; flex-direction: column; gap: 10px; }
+.titre-section { margin: 4px 4px 0; font-size: .85rem; text-transform: uppercase; letter-spacing: .05em; color: var(--doux); }
+.grand-bouton.anim { background: linear-gradient(135deg, #8e5bb5, #5c6bc0); }
+.grand-bouton.tour { background: linear-gradient(135deg, #d84315, #f9a825); }
+.grand-bouton.feuille { background: linear-gradient(135deg, #37474f, #607d8b); }
+.grand-bouton .gb-titre { font-size: 1.25rem; }
+details.bluff summary { font-size: 1rem; font-weight: 700; color: var(--texte); }
+details.bluff[open] summary { margin-bottom: 8px; }
+details.bluff { display: flex; flex-direction: column; gap: 10px; }
+.au-tour { margin: 0; text-align: center; font-size: 1.25rem; font-weight: 800; }

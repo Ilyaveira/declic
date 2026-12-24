@@ -28,7 +28,7 @@ function accueil(message = ""): void {
     h("button", { class: "grand-bouton defis", onclick: () => ouvrirDefis() },
       h("span", { class: "gb-titre" }, "📷 Défis photo"), h("span", { class: "gb-sous" }, resumeDefis())),
     h("button", { class: "grand-bouton groupe", onclick: () => ouvrirGroupe() },
-      h("span", { class: "gb-titre" }, "👥 À plusieurs"), h("span", { class: "gb-sous" }, "Bluff, Il sait ou pas ? · avec les cartes ou dans l'appli")),
+      h("span", { class: "gb-titre" }, "👥 À plusieurs"), h("span", { class: "gb-sous" }, "Animateur, chacun son tour, feuille de score, Bluff")),
     h("button", { class: "lien-bouton", onclick: () => ouvrirReglages() }, "⚙️ Réglages et sauvegarde"),
   );
 }

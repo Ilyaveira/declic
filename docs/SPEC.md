@@ -13,10 +13,10 @@ Appli pour un passionné de photo, à partir du jeu *Questions pour un·e photog
 - Accueil verrouillé (décision du 2026-12-19, v2) : un seul champ « Mot secret ou code de partie ». On essaie d'abord le mot secret ; sinon, une saisie de 4 lettres est traitée comme un code de partie (prénom demandé, puis connexion). Sans mot secret, on peut rejoindre mais pas créer une partie.
 - Cartes dont la réponse imprimée est discutable : on garde la réponse du jeu et on ajoute un complément Déclic qui explique la nuance (5 cartes : sanctions droit à l'image, fondateur de Visa pour l'image, objectif portrait, retrait du prix Troilo, date des Archives de la Planète).
 - Solo tout numérique, avec statistiques de progression par catégorie. « Profession » l'intéresse moins : pas de questions Déclic dans cette catégorie ; catégories désactivables ; questions écartables.
-- Groupe : chacun son téléphone (PeerJS, comme Listo, qui fonctionne sur de vrais téléphones). Modes Bluff et Il sait ou pas ?, en version « avec les cartes » et « dans l'appli ».
+- Groupe : chacun son téléphone (PeerJS, comme Listo, qui fonctionne sur de vrais téléphones). Modes Bluff et Il sait ou pas ?, en version « avec les cartes » et « dans l'appli » (Il sait ou pas ? supprimé en V4).
 - Catégories Déclic ajoutées : Technique de prise de vue, Composition et regard, Images célèbres, Labo et tirage. L'oncle pratique surtout le numérique.
 - Images célèbres affichées dans l'appli seulement si libres de droits (Wikimedia Commons) ; sinon lien.
-- Ordre : V1 solo + stats + groupe (2 versions) ; V2 (2026-12-19) simplification du solo, défis photo en contexte, accueil à champ unique, compléments des cartes douteuses ; feuille de score sur un seul téléphone (à la place de l'« arbitre », faute de règle officielle) ; V3 (2026-12-19) : 152 questions Déclic sourcées ; à venir : « Approfondir une carte ».
+- Ordre : V1 solo + stats + groupe (2 versions) ; V2 (2026-12-19) simplification du solo, défis photo en contexte, accueil à champ unique, compléments des cartes douteuses ; feuille de score sur un seul téléphone (à la place de l'« arbitre », faute de règle officielle) ; V3 (2026-12-19) : 152 questions Déclic sourcées ; V4 (2026-12-24) : « Il sait ou pas ? » supprimé après un test à deux (pari sans intérêt, trop de manipulations, peu de suspense), ajout du mode animateur et de « Chacun son tour » (un seul téléphone) ; à venir : « Approfondir une carte ».
 - Solo (décision v2) : un seul mode quiz, sans jeux annexes (Question du jour, Contre-la-montre, Grand Tour, Menu dégustation, Défi 100 points et Défi de la sortie supprimés : « restons simple »).
 - Défis (décision v2) : pas de défis compétitifs ; des défis photo en contexte (« road trip vélo 3 jours avec des copains ») : on choisit des défis proposés selon le contexte, on peut en ajouter, on les coche au fil du voyage.
 
@@ -40,10 +40,13 @@ Appli pour un passionné de photo, à partir du jeu *Questions pour un·e photog
 - Défis rédigés pour Déclic : conseils de pratique, pas de faits à sourcer.
 
 ## Groupe
+- « À plusieurs » (décision V4, 2026-12-24) : d'abord les jeux sur un seul téléphone (sans réseau), puis Bluff replié en dessous. L'utilisatrice n'est « pas très convaincue » par Bluff : gardé pour l'instant.
+- Animateur (`src/table.ts`, inspiré de listo) : un téléphone ; l'animateur lit la question et les 3 choix, tout le monde répond à voix haute ; réponse cachée jusqu'à « Voir la réponse » (l'animateur peut jouer), puis réponse + « Pour aller plus loin » ; pas de points ; questions à l'infini, « Passer », « Terminer ».
+- Chacun son tour (`src/table.ts`) : un téléphone qu'on se passe, 2 à 6 joueurs (pensé pour l'oncle et sa femme) ; 5, 10 ou 15 questions par joueur ; à chaque manche, même catégorie et si possible même valeur pour tous ; bonne réponse = points de la question ; complément après chaque réponse ; classement final.
+- Tirage commun : tour des catégories choisies (par défaut toutes sauf Profession), questions jamais ou le moins récemment jouées en groupe d'abord ; le solo (boîtes, statistiques) n'est pas touché.
 - Feuille de score (`src/score.ts`), dans « À plusieurs » : un seul téléphone, 2 à 6 joueurs ; on touche un joueur, puis la catégorie et les points (3/5/10) d'une bonne réponse ; victoire = au moins 100 points et les 5 catégories (seule règle connue) ; annulation du dernier coup ; partie conservée sur le téléphone. Aucune règle inventée (ordre, lecteur, erreurs : au choix des joueurs).
-- L'hôte garde l'état ; chaque téléphone ne reçoit que sa vue (jamais la réponse avant le résultat). Moteur pur dans `src/jeux.ts`.
+- Bluff : l'hôte garde l'état ; chaque téléphone ne reçoit que sa vue (jamais la réponse avant le résultat). Moteur pur dans `src/jeux.ts`.
 - Bluff : vraie réponse +2 (expert désigné : +1) ; +1 par joueur piégé. Mode appli : les faux choix de la carte s'ajoutent (option, forcé si < 3 propositions). Mode cartes : lecteur tournant qui tape la vraie réponse et ne joue pas la manche ; 3 joueurs minimum.
-- Il sait ou pas ? : sellette tournante (ou fixe) ; bonne réponse = points de la carte ; pari gagné +3 ; un joker par partie (50/50 dans l'appli, le lecteur élimine une réponse avec les cartes). Sellette absente → manche annulée.
 - Chrono à anecdotes (0/30/45/60 s) lancé par n'importe qui au résultat ; bips les 5 dernières secondes, gong à la fin.
 - Battement de cœur toutes les 3 s : un téléphone muet 12 s est compté hors ligne ; l'invité retente une reconnexion automatique une fois ; l'hôte peut « ne plus attendre » et retirer un absent.
 
@@ -52,4 +55,5 @@ Appli pour un passionné de photo, à partir du jeu *Questions pour un·e photog
 - Groupe à 3 : salon, Bluff dans l'appli (leurres, vote, résultat, anecdote), classement, Il sait ou pas ? avec les cartes (paris, joker, verdict), départ brutal d'un joueur détecté.
 - V2 : accueil (mauvaise saisie, code de partie → prénom, mot secret), quiz par catégorie avec affichage d'un complément, carnet de défis complet (création, choix, défi perso, coches, ajout), échec de connexion d'un invité → retour à l'accueil avec message.
 - V3 : les 15 catégories dans le quiz, images chargées en solo, compléments affichés, image transmise aux invités en partie « Il sait ou pas ? » dans l'appli.
+- V4 : « À plusieurs » sans Il sait ou pas ? ; animateur (Passer, révélation, complément, Terminer, compteur) ; Chacun son tour à 2 joueurs sur 5 manches (même catégorie et même valeur à chaque manche, classement) ; Bluff toujours lancé à 2 dans l'appli.
 - Non testé : vrais téléphones, service cloud PeerJS (inaccessible depuis l'environnement de développement).

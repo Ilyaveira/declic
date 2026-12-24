@@ -1,7 +1,7 @@
 {
   "name": "declic",
   "private": true,
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Déclic — le quiz photo, seul pour apprendre ou à plusieurs pour s'amuser",
   "type": "module",
   "scripts": {

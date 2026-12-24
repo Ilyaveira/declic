@@ -6,12 +6,14 @@
 
 - **Le quiz (solo)** : 352 questions (200 de la boîte, 152 écrites et sourcées pour Déclic, dans 15 catégories) ; 10 questions en répétition espacée (boîtes de Leitner), ou par catégorie ; statistiques (par catégorie, par difficulté, sur 30 jours, points faibles), questions écartables, signalement d'erreurs.
 - **Défis photo** : avant une sortie ou un voyage, on choisit des défis selon le contexte (vélo, voyage, ville, nature…), on peut en ajouter, et on les coche au fil du trajet.
-- **À plusieurs**, chacun sur son téléphone (code de salle de 4 lettres, sans compte) :
+- **À plusieurs, sur un seul téléphone** :
+  - **Animateur** : quelqu'un lit la question et les choix, tout le monde répond à voix haute, puis on révèle la réponse et le « Pour aller plus loin ».
+  - **Chacun son tour** : on se passe le téléphone (idéal à deux), avec les points et un classement.
+  - **Feuille de score** pour jouer avec la boîte (100 points et les 5 catégories).
+- **À plusieurs, chacun sur son téléphone** (code de salle de 4 lettres, sans compte) :
   - **Bluff** : on invente de fausses réponses crédibles, puis on vote pour la vraie.
-  - **Il sait ou pas ?** : une personne sur la sellette, les autres parient sur sa réussite.
-  - Les deux se jouent **avec les vraies cartes** (un lecteur lit à voix haute) ou **dans l'appli**.
+  - Bluff se joue **avec les vraies cartes** (un lecteur lit à voix haute) ou **dans l'appli**.
   - **Chrono à anecdotes** : 30 s pour raconter, puis gong.
-  - **Feuille de score** sur un seul téléphone pour jouer avec la boîte (100 points et les 5 catégories).
   - Un invité rejoint en tapant le code de la partie directement sur l'écran d'accueil, sans mot secret.
 
 ## Les cartes et les droits d'auteur

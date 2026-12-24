@@ -1,8 +1,8 @@
-// Moteur des parties à plusieurs (Bluff, Il sait ou pas ?). Pur : aucun accès au réseau ni à l'écran.
+// Moteur des parties de Bluff à plusieurs téléphones. Pur : aucun accès au réseau ni à l'écran.
 // L'hôte garde l'état complet ; chaque téléphone ne reçoit que sa « vue » (jamais la réponse avant l'heure).
 import type { CatId, Question } from "./types";
 
-export type Mode = "bluff" | "ilsait";
+export type Mode = "bluff";
 /** appli : les questions s'affichent sur les téléphones ; cartes : un lecteur lit une vraie carte. */
 export type Source = "appli" | "cartes";
 
@@ -16,8 +16,6 @@ export interface Reglages {
   leurresMaison: boolean;
   /** Bluff : joueur expert, qui ne gagne que 1 point (au lieu de 2) en trouvant la vraie réponse. */
   expert: string;
-  /** Il sait ou pas ? : « tour » (chacun son tour) ou l'identifiant du joueur toujours sur la sellette. */
-  sellette: string;
   /** Durée du chrono à anecdotes, en secondes (0 = désactivé). */
   anecdote: number;
 }
@@ -35,20 +33,7 @@ export interface MancheBluff {
   votes: Record<string, string>;
   gains: Record<string, number>;
 }
-export interface MancheIlSait {
-  type: "ilsait";
-  etape: "parier" | "repondre" | "resultat";
-  lecteur: string | null;
-  sellette: string;
-  paris: Record<string, boolean>;
-  points: number;
-  reponse: number | null;
-  juste: boolean | null;
-  masque: number | null;
-  joker: boolean;
-  gains: Record<string, number>;
-}
-export type Manche = MancheBluff | MancheIlSait;
+export type Manche = MancheBluff;
 
 export interface Etat {
   phase: "salon" | "jeu" | "fin";
@@ -58,21 +43,20 @@ export interface Etat {
   i: number;
   manche: Manche | null;
   anecdote: { cid: string; fin: number } | null;
-  jokers: string[];
   message: string;
 }
 
 export interface Contexte { tirer(n: number, cats: CatId[]): Question[]; maintenant(): number }
 
-export const GAINS = { trouver: 2, trouverExpert: 1, pieger: 1, pari: 3 } as const;
+export const GAINS = { trouver: 2, trouverExpert: 1, pieger: 1 } as const;
 export const HOTE = "host";
 
 export function nouvelEtat(nomHote: string, source: Source): Etat {
   return {
     phase: "salon",
     joueurs: [{ cid: HOTE, nom: nomHote || "Hôte", score: 0, enLigne: true }],
-    reglages: { mode: "bluff", source, nb: 10, cats: [], leurresMaison: true, expert: "", sellette: "tour", anecdote: 30 },
-    qs: [], i: 0, manche: null, anecdote: null, jokers: [], message: "",
+    reglages: { mode: "bluff", source, nb: 10, cats: [], leurresMaison: true, expert: "", anecdote: 30 },
+    qs: [], i: 0, manche: null, anecdote: null, message: "",
   };
 }
 
@@ -90,32 +74,20 @@ const nettoyer = (s: unknown, max = 80) => sansPoint(String(s ?? "").replace(/\s
 const nomDe = (e: Etat, cid: string) => e.joueurs.find((j) => j.cid === cid)?.nom ?? "?";
 export const presents = (e: Etat) => e.joueurs.filter((j) => j.enLigne);
 
-export function minimumJoueurs(r: Pick<Reglages, "mode" | "source">): number {
-  return r.mode === "bluff" && r.source === "cartes" ? 3 : 2;
+export function minimumJoueurs(r: Pick<Reglages, "source">): number {
+  return r.source === "cartes" ? 3 : 2;
 }
 
-/** Qui lit la carte (mode cartes) et qui est sur la sellette (Il sait ou pas ?), pour la question i. */
-function roles(e: Etat): { lecteur: string | null; sellette: string } {
+/** Qui lit la carte (mode cartes) pour la question i : chacun son tour. */
+function lecteurDe(e: Etat): string | null {
+  if (e.reglages.source !== "cartes") return null;
   const p = presents(e).map((j) => j.cid);
-  const n = p.length || 1;
-  const fixe = e.reglages.mode === "ilsait" && e.reglages.sellette !== "tour" && p.includes(e.reglages.sellette) ? e.reglages.sellette : null;
-  if (e.reglages.source === "cartes") {
-    const lecteurs = fixe ? p.filter((c) => c !== fixe) : p;
-    const lecteur = lecteurs[e.i % (lecteurs.length || 1)] ?? null;
-    const sellette = fixe ?? p[(p.indexOf(lecteur ?? "") + 1) % n];
-    return { lecteur, sellette };
-  }
-  return { lecteur: null, sellette: fixe ?? p[e.i % n] };
+  return p[e.i % (p.length || 1)] ?? null;
 }
 
 function nouvelleManche(e: Etat): void {
-  const { lecteur, sellette } = roles(e);
   e.anecdote = null;
-  if (e.reglages.mode === "bluff") {
-    e.manche = { type: "bluff", etape: "ecrire", lecteur, vrai: e.reglages.source === "appli" ? sansPoint(e.qs[e.i].choix[e.qs[e.i].bonne]) : null, leurres: {}, trouveurs: [], options: [], votes: {}, gains: {} };
-  } else {
-    e.manche = { type: "ilsait", etape: "parier", lecteur, sellette, paris: {}, points: e.reglages.source === "appli" ? e.qs[e.i].points : 5, reponse: null, juste: null, masque: null, joker: false, gains: {} };
-  }
+  e.manche = { type: "bluff", etape: "ecrire", lecteur: lecteurDe(e), vrai: e.reglages.source === "appli" ? sansPoint(e.qs[e.i].choix[e.qs[e.i].bonne]) : null, leurres: {}, trouveurs: [], options: [], votes: {}, gains: {} };
 }
 
 /** Nombre de manches de la partie (mode cartes : fixé par le réglage ; mode appli : questions tirées). */
@@ -170,23 +142,6 @@ function resultatBluff(e: Etat, m: MancheBluff): void {
   m.etape = "resultat";
 }
 
-/* ---------- Il sait ou pas ? ---------- */
-const parieurs = (e: Etat, m: MancheIlSait) => presents(e).filter((j) => j.cid !== m.sellette).map((j) => j.cid);
-
-function verifierParis(e: Etat, m: MancheIlSait): void {
-  if (m.etape === "parier" && parieurs(e, m).every((c) => m.paris[c] !== undefined)) m.etape = "repondre";
-}
-
-function resultatIlSait(e: Etat, m: MancheIlSait, juste: boolean): void {
-  m.juste = juste;
-  const g: Record<string, number> = {};
-  if (juste) g[m.sellette] = m.points;
-  for (const [cid, sait] of Object.entries(m.paris)) if (sait === juste) g[cid] = (g[cid] ?? 0) + GAINS.pari;
-  m.gains = g;
-  for (const j of e.joueurs) j.score += g[j.cid] ?? 0;
-  m.etape = "resultat";
-}
-
 /* ---------- Actions ---------- */
 export type Action =
   | { t: "nom"; nom: string }
@@ -195,11 +150,6 @@ export type Action =
   | { t: "leurre"; texte: string }
   | { t: "vrai"; texte: string }
   | { t: "vote"; id: string }
-  | { t: "pari"; sait: boolean }
-  | { t: "points"; p: number }
-  | { t: "reponse"; i: number }
-  | { t: "verdict"; juste: boolean }
-  | { t: "joker" }
   | { t: "passer" }
   | { t: "suivante" }
   | { t: "anecdote" }
@@ -223,13 +173,12 @@ export function appliquer(e: Etat, cid: string, a: Action, ctx: Contexte): strin
     case "reglages": {
       if (!hote || e.phase !== "salon") return;
       const r = a.r, g = e.reglages;
-      if (r.mode === "bluff" || r.mode === "ilsait") g.mode = r.mode;
+      if (r.mode === "bluff") g.mode = r.mode;
       if (r.source === "appli" || r.source === "cartes") g.source = r.source;
       if (typeof r.nb === "number" && [5, 10, 15, 20].includes(r.nb)) g.nb = r.nb;
       if (Array.isArray(r.cats)) g.cats = r.cats.filter((c): c is CatId => typeof c === "string").slice(0, 20);
       if (typeof r.leurresMaison === "boolean") g.leurresMaison = r.leurresMaison;
       if (typeof r.expert === "string" && (r.expert === "" || e.joueurs.some((j) => j.cid === r.expert))) g.expert = r.expert;
-      if (typeof r.sellette === "string" && (r.sellette === "tour" || e.joueurs.some((j) => j.cid === r.sellette))) g.sellette = r.sellette;
       if (typeof r.anecdote === "number" && [0, 30, 45, 60].includes(r.anecdote)) g.anecdote = r.anecdote;
       return;
     }
@@ -242,7 +191,6 @@ export function appliquer(e: Etat, cid: string, a: Action, ctx: Contexte): strin
       } else e.qs = [];
       e.message = "";
       for (const j of e.joueurs) j.score = 0;
-      e.jokers = [];
       e.i = 0;
       e.phase = "jeu";
       nouvelleManche(e);
@@ -274,56 +222,13 @@ export function appliquer(e: Etat, cid: string, a: Action, ctx: Contexte): strin
       verifierVotes(e, m);
       return;
     }
-    case "pari": {
-      if (m?.type !== "ilsait" || m.etape !== "parier" || cid === m.sellette || typeof a.sait !== "boolean") return;
-      m.paris[cid] = a.sait;
-      verifierParis(e, m);
-      return;
-    }
-    case "points": {
-      if (m?.type !== "ilsait" || m.etape === "resultat" || cid !== m.lecteur || ![3, 5, 10].includes(a.p)) return;
-      m.points = a.p;
-      return;
-    }
-    case "reponse": {
-      if (m?.type !== "ilsait" || m.etape !== "repondre" || cid !== m.sellette || e.reglages.source !== "appli") return;
-      if (![0, 1, 2].includes(a.i) || a.i === m.masque) return;
-      m.reponse = a.i;
-      resultatIlSait(e, m, a.i === e.qs[e.i].bonne);
-      return;
-    }
-    case "verdict": {
-      if (m?.type !== "ilsait" || m.etape !== "repondre" || cid !== m.lecteur || typeof a.juste !== "boolean") return;
-      resultatIlSait(e, m, a.juste);
-      return;
-    }
-    case "joker": {
-      if (m?.type !== "ilsait" || m.etape !== "repondre" || cid !== m.sellette || e.jokers.includes(cid) || m.joker) return;
-      e.jokers.push(cid);
-      m.joker = true;
-      if (e.reglages.source === "appli") {
-        const q = e.qs[e.i];
-        const faux = [0, 1, 2].filter((k) => k !== q.bonne);
-        m.masque = faux[Math.floor(Math.random() * faux.length)];
-      }
-      return;
-    }
     case "passer": {
       // L'hôte débloque une étape quand quelqu'un traîne ou s'est déconnecté.
       if (!hote || !m) return;
-      if (m.type === "bluff") {
-        if (m.etape === "ecrire") {
-          if (!m.vrai) { e.message = "Le lecteur doit d'abord saisir la vraie réponse."; return; }
-          versVote(e, m);
-        } else if (m.etape === "voter") resultatBluff(e, m);
-      } else {
-        const absente = !e.joueurs.find((j) => j.cid === m.sellette)?.enLigne;
-        if (absente) {
-          // Sellette partie : manche annulée, personne ne marque.
-          m.juste = false; m.gains = {}; m.etape = "resultat";
-        } else if (m.etape === "parier") m.etape = "repondre";
-        else if (m.etape === "repondre") resultatIlSait(e, m, false);
-      }
+      if (m.etape === "ecrire") {
+        if (!m.vrai) { e.message = "Le lecteur doit d'abord saisir la vraie réponse."; return; }
+        versVote(e, m);
+      } else if (m.etape === "voter") resultatBluff(e, m);
       e.message = "";
       return;
     }
@@ -376,10 +281,8 @@ export function depart(e: Etat, cid: string): void {
 function relancer(e: Etat): void {
   const m = e.manche;
   if (!m) return;
-  if (m.type === "bluff") {
-    if (m.etape === "ecrire" && m.vrai && ecrivains(e, m).every((c) => m.leurres[c])) versVote(e, m);
-    else verifierVotes(e, m);
-  } else verifierParis(e, m);
+  if (m.etape === "ecrire" && m.vrai && ecrivains(e, m).every((c) => m.leurres[c])) versVote(e, m);
+  else verifierVotes(e, m);
 }
 
 /** Fin automatique du chrono à anecdotes. Renvoie vrai si l'état a changé. */
@@ -413,22 +316,6 @@ export interface Vue {
     trouveurs: string[];
     vrai: string | null;
   };
-  ilsait: null | {
-    etape: MancheIlSait["etape"];
-    lecteur: string | null;
-    jeSuisLecteur: boolean;
-    sellette: string;
-    jeSuisSellette: boolean;
-    monPari: boolean | null;
-    compte: { sait: number; seche: number };
-    paris: { cid: string; sait: boolean }[] | null;
-    points: number;
-    reponse: number | null;
-    juste: boolean | null;
-    masque: number | null;
-    joker: boolean;
-    jokerDispo: boolean;
-  };
   anecdote: { cid: string; nom: string; restantMs: number } | null;
   minimum: number;
 }
@@ -442,41 +329,26 @@ export function vue(e: Etat, cid: string, maintenant: number): Vue {
     joueurs: e.joueurs.map((j) => ({ cid: j.cid, nom: j.nom, score: j.score, enLigne: j.enLigne, gain: resultat ? (m!.gains[j.cid] ?? 0) : 0, statut: statut(e, j.cid) })),
     reglages: e.reglages, message: cid === HOTE ? e.message : "",
     numero: e.i + 1, total: nbManches(e),
-    question: null, bluff: null, ilsait: null,
+    question: null, bluff: null,
     anecdote: e.anecdote ? { cid: e.anecdote.cid, nom: nomDe(e, e.anecdote.cid), restantMs: Math.max(0, e.anecdote.fin - maintenant) } : null,
     minimum: minimumJoueurs(e.reglages),
   };
   if (!m) return v;
 
-  if (m.type === "bluff") {
-    if (q) v.question = { cat: q.cat, q: q.q, points: q.points, choix: resultat ? q.choix : null, bonne: resultat ? q.bonne : null, image: q.image };
-    v.bluff = {
-      etape: m.etape, lecteur: m.lecteur, jeSuisLecteur: cid === m.lecteur, vraiSaisi: !!m.vrai,
-      monLeurre: m.leurres[cid] ?? null,
-      options: m.etape === "ecrire" ? [] : m.options.map((o) => ({
-        id: o.id, texte: o.texte, aMoi: o.auteurs.includes(cid),
-        ...(resultat ? { vrai: o.vrai, maison: o.maison, auteurs: o.auteurs, votants: Object.entries(m.votes).filter(([, id]) => id === o.id).map(([c]) => c) } : {}),
-      })),
-      monVote: m.votes[cid] ?? null,
-      jeVote: m.etape === "voter" && votants(e, m).includes(cid),
-      jaiTrouve: m.trouveurs.includes(cid),
-      trouveurs: resultat ? m.trouveurs : [],
-      vrai: resultat || cid === m.lecteur ? m.vrai : null,
-    };
-  } else {
-    // Le lecteur voit la carte en main : dans l'appli, tout le monde voit la question et les choix, la réponse au résultat.
-    if (q) v.question = { cat: q.cat, q: q.q, points: q.points, choix: q.choix, bonne: resultat ? q.bonne : null, image: q.image };
-    const voitParis = resultat;
-    const vals = Object.values(m.paris);
-    v.ilsait = {
-      etape: m.etape, lecteur: m.lecteur, jeSuisLecteur: cid === m.lecteur, sellette: m.sellette, jeSuisSellette: cid === m.sellette,
-      monPari: m.paris[cid] ?? null,
-      compte: { sait: vals.filter(Boolean).length, seche: vals.filter((x) => !x).length },
-      paris: voitParis ? Object.entries(m.paris).map(([c, sait]) => ({ cid: c, sait })) : null,
-      points: m.points, reponse: m.reponse, juste: m.juste, masque: m.masque, joker: m.joker,
-      jokerDispo: cid === m.sellette && !e.jokers.includes(cid) && !m.joker,
-    };
-  }
+  if (q) v.question = { cat: q.cat, q: q.q, points: q.points, choix: resultat ? q.choix : null, bonne: resultat ? q.bonne : null, image: q.image };
+  v.bluff = {
+    etape: m.etape, lecteur: m.lecteur, jeSuisLecteur: cid === m.lecteur, vraiSaisi: !!m.vrai,
+    monLeurre: m.leurres[cid] ?? null,
+    options: m.etape === "ecrire" ? [] : m.options.map((o) => ({
+      id: o.id, texte: o.texte, aMoi: o.auteurs.includes(cid),
+      ...(resultat ? { vrai: o.vrai, maison: o.maison, auteurs: o.auteurs, votants: Object.entries(m.votes).filter(([, id]) => id === o.id).map(([c]) => c) } : {}),
+    })),
+    monVote: m.votes[cid] ?? null,
+    jeVote: m.etape === "voter" && votants(e, m).includes(cid),
+    jaiTrouve: m.trouveurs.includes(cid),
+    trouveurs: resultat ? m.trouveurs : [],
+    vrai: resultat || cid === m.lecteur ? m.vrai : null,
+  };
   return v;
 }
 
@@ -484,14 +356,8 @@ export function vue(e: Etat, cid: string, maintenant: number): Vue {
 function statut(e: Etat, cid: string): string {
   const m = e.manche;
   if (!m) return "";
-  if (m.type === "bluff") {
-    if (cid === m.lecteur) return m.etape === "ecrire" ? (m.vrai ? "📖 lecteur ✓" : "📖 lecteur…") : "📖 lecteur";
-    if (m.etape === "ecrire") return m.leurres[cid] ? "✓" : "✍️…";
-    if (m.etape === "voter") return m.trouveurs.includes(cid) ? "🎯" : m.votes[cid] ? "✓" : "🤔…";
-    return "";
-  }
-  if (cid === m.sellette) return "🔥 sellette";
-  const lect = cid === m.lecteur ? "📖 " : "";
-  if (m.etape === "parier") return lect + (m.paris[cid] !== undefined ? "✓" : "🎲…");
-  return lect.trim();
+  if (cid === m.lecteur) return m.etape === "ecrire" ? (m.vrai ? "📖 lecteur ✓" : "📖 lecteur…") : "📖 lecteur";
+  if (m.etape === "ecrire") return m.leurres[cid] ? "✓" : "✍️…";
+  if (m.etape === "voter") return m.trouveurs.includes(cid) ? "🎯" : m.votes[cid] ? "✓" : "🤔…";
+  return "";
 }

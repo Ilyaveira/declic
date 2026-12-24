@@ -1,15 +1,16 @@
-// Parties à plusieurs, chacun sur son téléphone : salon, Bluff, Il sait ou pas ?, chrono à anecdotes.
+// Écran « À plusieurs » et parties de Bluff, chacun sur son téléphone : salon, manches, chrono à anecdotes.
 import type { CatId, Question } from "./types";
 import * as banque from "./banque";
 import * as mem from "./memoire";
 import * as sons from "./sons";
 import * as J from "./jeux";
 import { creerSalle, rejoindre, type Salle, type Invite } from "./reseau";
-import { CATEGORIES, LETTRES } from "./categories";
+import { CATEGORIES } from "./categories";
 import { h, ecran, toast } from "./dom";
 import { nav } from "./nav";
 import { ouvrirScore } from "./score";
-import { enteteCarte, boutonChoix, sansPoint } from "./carte";
+import { ouvrirAnimateur, ouvrirChacunSonTour } from "./table";
+import { enteteCarte, boutonChoix } from "./carte";
 
 let role: "hote" | "invite" | null = null;
 let etat: J.Etat | null = null;
@@ -20,7 +21,6 @@ let derniere: J.Vue | null = null;
 let verrouEcran: { release(): Promise<void> } | null = null;
 let codeCourant = "";
 
-const NOM_MODE: Record<J.Mode, string> = { bluff: "Bluff", ilsait: "Il sait ou pas ?" };
 
 /* ---------- Écran d'entrée ---------- */
 export function ouvrirGroupe(message = ""): void {
@@ -36,14 +36,20 @@ export function ouvrirGroupe(message = ""): void {
   ecran(
     h("header", { class: "barre" }, h("button", { class: "retour", onclick: () => nav.accueil() }, "← Accueil"), h("h1", {}, "À plusieurs")),
     message && h("div", { class: "alerte" }, message),
-    h("section", { class: "carte" }, h("label", { class: "champ" }, "Votre prénom", nom)),
-    // Sans mot secret, on peut seulement rejoindre (décision de l'utilisatrice, voir docs/SPEC.md).
-    banque.estOuverte() && h("section", { class: "carte" },
-      h("h2", {}, "Créer une partie"),
-      h("p", { class: "petit" }, "Ce téléphone devient l'hôte : il doit rester allumé, l'appli ouverte, jusqu'à la fin. Il faut du réseau sur tous les téléphones."),
-      h("button", { class: "cta", onclick: () => { const n = prenom(); if (n) heberger(n); } }, "Créer une partie")),
-    h("section", { class: "carte" },
-      h("h2", {}, "Rejoindre une partie"),
+    // Sans mot secret, on peut seulement rejoindre une partie (décision de l'utilisatrice, voir docs/SPEC.md).
+    banque.estOuverte() && h("section", { class: "pile" },
+      h("h2", { class: "titre-section" }, "Sur un seul téléphone"),
+      h("button", { class: "grand-bouton anim", onclick: () => ouvrirAnimateur(() => ouvrirGroupe()) },
+        h("span", { class: "gb-titre" }, "🎤 Animateur"), h("span", { class: "gb-sous" }, "Quelqu'un lit, tout le monde répond à voix haute")),
+      h("button", { class: "grand-bouton tour", onclick: () => ouvrirChacunSonTour(() => ouvrirGroupe()) },
+        h("span", { class: "gb-titre" }, "👫 Chacun son tour"), h("span", { class: "gb-sous" }, "On se passe le téléphone, avec les points (idéal à deux)")),
+      h("button", { class: "grand-bouton feuille", onclick: () => ouvrirScore(() => ouvrirGroupe()) },
+        h("span", { class: "gb-titre" }, "📝 Feuille de score"), h("span", { class: "gb-sous" }, "Pour jouer avec la boîte : 100 points et les 5 catégories"))),
+    h("details", { class: "carte bluff", open: !banque.estOuverte() },
+      h("summary", {}, "🎭 Bluff, chacun sur son téléphone"),
+      h("p", { class: "petit" }, "On invente de fausses réponses crédibles, puis chacun vote pour celle qu'il croit vraie. Il faut du réseau sur tous les téléphones ; l'hôte garde l'appli ouverte jusqu'à la fin."),
+      h("label", { class: "champ" }, "Votre prénom", nom),
+      banque.estOuverte() && h("button", { class: "secondaire", onclick: () => { const n = prenom(); if (n) heberger(n); } }, "Créer une partie"),
       h("div", { class: "rangee" }, code,
         h("button", { class: "cta", onclick: () => {
           const n = prenom();
@@ -52,15 +58,6 @@ export function ouvrirGroupe(message = ""): void {
           if (!/^[A-Z]{4}$/.test(c)) { toast("Le code fait 4 lettres."); return; }
           entrer(c, n);
         } }, "Rejoindre"))),
-    banque.estOuverte() && h("section", { class: "carte" },
-      h("h2", {}, "Un seul téléphone ?"),
-      h("p", { class: "petit" }, "Pour jouer avec la boîte sans que chacun sorte son portable : la feuille de score compte les points et les 5 catégories de chacun."),
-      h("button", { class: "secondaire", onclick: () => ouvrirScore(() => ouvrirGroupe()) }, "📝 Feuille de score")),
-    h("section", { class: "carte regles" },
-      h("h2", {}, "Les jeux"),
-      h("p", {}, h("b", {}, "Bluff : "), "on invente de fausses réponses crédibles, puis chacun vote pour celle qu'il croit vraie. Pas besoin de s'y connaître pour gagner !"),
-      h("p", {}, h("b", {}, "Il sait ou pas ? : "), "une personne est sur la sellette, les autres parient sur sa réussite."),
-      h("p", {}, "On joue soit ", h("b", {}, "avec les vraies cartes"), " (un lecteur les lit à voix haute), soit ", h("b", {}, "dans l'appli"), " (les questions s'affichent sur les téléphones).")),
   );
 }
 
@@ -210,7 +207,7 @@ function afficher(v: J.Vue): void {
     g > 0 ? sons.juste() : sons.declic();
   }
 }
-const etapeDe = (v: J.Vue) => v.bluff?.etape ?? v.ilsait?.etape ?? "";
+const etapeDe = (v: J.Vue) => v.bluff?.etape ?? "";
 
 function tableauScores(v: J.Vue, avecGains: boolean): HTMLElement {
   const tries = [...v.joueurs].sort((a, b) => b.score - a.score);
@@ -226,12 +223,8 @@ function regles(r: J.Reglages): HTMLElement {
   const textes: Record<string, string> = {
     "bluff-appli": "Une question s'affiche, sans ses choix. Chacun invente une fausse réponse crédible, puis tout le monde vote pour celle qu'il croit vraie.",
     "bluff-cartes": "À tour de rôle, un lecteur tire une carte, lit la question à voix haute SANS les choix, et tape la bonne réponse dans l'appli. Les autres inventent un leurre, puis votent. Le lecteur ne joue pas cette manche.",
-    "ilsait-appli": "Chacun son tour sur la sellette. Tout le monde voit la question ; les autres parient : saura, ou séchera ? Puis la personne sur la sellette répond.",
-    "ilsait-cartes": "Un lecteur lit une carte (question et choix) à la personne sur la sellette. Les autres parient sur leur téléphone, puis elle répond à voix haute et le lecteur valide.",
   };
-  const points = r.mode === "bluff"
-    ? `Trouver la vraie réponse : +${J.GAINS.trouver}${r.expert ? ` (l'expert : +${J.GAINS.trouverExpert})` : ""}. Chaque joueur piégé par votre leurre : +${J.GAINS.pieger}.`
-    : `Sellette : les points de la carte (3, 5 ou 10) si c'est juste, un joker par partie. Pari gagné : +${J.GAINS.pari}.`;
+  const points = `Trouver la vraie réponse : +${J.GAINS.trouver}${r.expert ? ` (l'expert : +${J.GAINS.trouverExpert})` : ""}. Chaque joueur piégé par votre leurre : +${J.GAINS.pieger}.`;
   return h("div", { class: "regles" },
     h("p", {}, textes[`${r.mode}-${r.source}`]), h("p", { class: "petit" }, points),
     r.anecdote > 0 && h("p", { class: "petit" }, `🎙️ Après chaque réponse, n'importe qui peut lancer le chrono à anecdotes : ${r.anecdote} secondes pour raconter, puis gong !`));
@@ -265,7 +258,6 @@ function rendreSalon(v: J.Vue): void {
       h("div", { class: "rangee" }, nom, h("button", { class: "secondaire", onclick: () => { mem.changerPrefs({ nom: nom.value.trim() }); agir({ t: "nom", nom: nom.value }); } }, "Renommer"))),
     h("section", { class: "carte" },
       h("h2", {}, v.hote ? "Réglages" : "Réglages (choisis par l'hôte)"),
-      h("div", { class: "reglage" }, h("span", {}, "Jeu"), segment(r.mode, [["bluff", "Bluff"], ["ilsait", "Il sait ou pas ?"]], (x) => changer({ mode: x }), v.hote)),
       h("div", { class: "reglage" }, h("span", {}, "Questions"), segment(r.source, [["cartes", "Avec les cartes"], ["appli", "Dans l'appli"]], (x) => changer({ source: x }), v.hote, v.hote && !banque.estOuverte() ? ["appli"] : [])),
       v.hote && !banque.estOuverte() && h("p", { class: "petit" }, "« Dans l'appli » demande d'avoir déverrouillé les cartes sur ce téléphone."),
       h("div", { class: "reglage" }, h("span", {}, "Manches"), segment(r.nb, [[5, "5"], [10, "10"], [15, "15"], [20, "20"]], (x) => changer({ nb: x }), v.hote)),
@@ -274,17 +266,13 @@ function rendreSalon(v: J.Vue): void {
           class: `puce ${r.cats.includes(c.id) ? "on" : ""}`,
           onclick: () => changer({ cats: r.cats.includes(c.id) ? r.cats.filter((x) => x !== c.id) : [...r.cats, c.id] }),
         }, `${c.icone} ${c.court}`))), h("small", { class: "petit" }, r.cats.length ? "" : "Aucune cochée = toutes")),
-      r.mode === "bluff" && r.source === "appli" && h("label", { class: "coche" },
+      r.source === "appli" && h("label", { class: "coche" },
         h("input", { type: "checkbox", checked: r.leurresMaison, disabled: !v.hote, onchange: (e: Event) => changer({ leurresMaison: (e.target as HTMLInputElement).checked }) }),
         " Ajouter aussi les faux choix de la carte"),
-      r.mode === "bluff" && h("div", { class: "reglage" }, h("span", {}, "Handicap expert"),
+      h("div", { class: "reglage" }, h("span", {}, "Handicap expert"),
         h("select", { disabled: !v.hote, onchange: (e: Event) => changer({ expert: (e.target as HTMLSelectElement).value }) },
           h("option", { value: "", selected: r.expert === "" }, "Personne"),
           v.joueurs.map((j) => h("option", { value: j.cid, selected: r.expert === j.cid }, j.nom)))),
-      r.mode === "ilsait" && h("div", { class: "reglage" }, h("span", {}, "Sur la sellette"),
-        h("select", { disabled: !v.hote, onchange: (e: Event) => changer({ sellette: (e.target as HTMLSelectElement).value }) },
-          h("option", { value: "tour", selected: r.sellette === "tour" }, "Chacun son tour"),
-          v.joueurs.map((j) => h("option", { value: j.cid, selected: r.sellette === j.cid }, `Toujours ${j.nom}`)))),
       h("div", { class: "reglage" }, h("span", {}, "Chrono à anecdotes"), segment(r.anecdote, [[0, "Non"], [30, "30 s"], [45, "45 s"], [60, "60 s"]], (x) => changer({ anecdote: x }), v.hote)),
       regles(r)),
     v.message && h("div", { class: "alerte" }, v.message),
@@ -299,13 +287,13 @@ const codeAffiche = () => codeCourant;
 
 /* ---------- Jeu ---------- */
 function rendreJeu(v: J.Vue, _precedente: J.Vue | null): void {
-  const corps = v.bluff ? corpsBluff(v) : corpsIlSait(v);
+  const corps = corpsBluff(v);
   const res = etapeDe(v) === "resultat";
-  const peutSuivre = v.hote || (v.bluff?.jeSuisLecteur ?? v.ilsait?.jeSuisLecteur ?? false);
+  const peutSuivre = v.hote || (v.bluff?.jeSuisLecteur ?? false);
   const enAttente = !res && v.hote;
   ecran(
     h("header", { class: "barre" }, h("button", { class: "retour", onclick: quitter }, "✕"),
-      h("span", { class: "progression" }, `${NOM_MODE[v.reglages.mode]} · manche ${v.numero}/${v.total}`)),
+      h("span", { class: "progression" }, `Bluff · manche ${v.numero}/${v.total}`)),
     corps,
     res && h("div", { class: "actions" },
       v.reglages.anecdote > 0 && !v.anecdote && h("button", { class: "secondaire", onclick: () => agir({ t: "anecdote" }) }, `🎙️ Anecdote (${v.reglages.anecdote} s)`),
@@ -383,73 +371,6 @@ function corpsBluff(v: J.Vue): HTMLElement[] {
   return out.filter((x): x is HTMLElement => !!x);
 }
 
-function corpsIlSait(v: J.Vue): HTMLElement[] {
-  const s = v.ilsait!;
-  const cartes = v.reglages.source === "cartes";
-  const sel = nomDe(v, s.sellette);
-  const lecteur = nomDe(v, s.lecteur);
-  const out: (HTMLElement | null)[] = [];
-  const selecteurPoints = () => h("div", { class: "reglage" }, h("span", {}, "Valeur de la carte"),
-    segment(s.points, [[3, "3 pts"], [5, "5 pts"], [10, "10 pts"]], (p) => agir({ t: "points", p }), true));
-  const q = v.question;
-
-  if (s.etape !== "resultat") {
-    if (!cartes && q) {
-      // Choix cliquables seulement pour la sellette, au moment de répondre.
-      const actif = s.jeSuisSellette && s.etape === "repondre";
-      out.push(h("article", { class: "carte jeu" }, enteteCarte({ cat: q.cat!, points: q.points as 3 | 5 | 10, q: q.q!, image: q.image }),
-        h("div", { class: "choix-liste" }, (q.choix ?? []).map((t, n) => boutonChoix(n, t, {
-          disabled: !actif || s.masque === n, class: `choix ${s.masque === n ? "masque" : ""}`,
-          onclick: () => agir({ t: "reponse", i: n }),
-        })))));
-    }
-    if (s.jeSuisSellette) {
-      out.push(h("section", { class: "carte consigne sellette" },
-        h("p", {}, "🔥 ", h("b", {}, "Vous êtes sur la sellette !")),
-        s.etape === "parier"
-          ? h("p", {}, cartes ? `${lecteur} va vous lire une carte. ` : "", `Les autres parient… pour l'instant, ${s.compte.sait} pensent que vous savez, ${s.compte.seche} que vous séchez.`)
-          : h("p", {}, `${s.compte.sait} pensent que vous savez, ${s.compte.seche} que vous séchez. `, cartes ? "Répondez à voix haute !" : "À vous de répondre !"),
-        s.etape === "repondre" && s.jokerDispo && h("button", { class: "secondaire", onclick: () => agir({ t: "joker" }) },
-          cartes ? "🃏 Joker : le lecteur élimine une mauvaise réponse" : "🃏 Joker 50/50"),
-        s.joker && h("p", { class: "petit" }, cartes ? `🃏 Joker joué : ${lecteur} élimine une mauvaise réponse.` : "🃏 Joker joué : une mauvaise réponse est éliminée.")));
-    } else {
-      const consigne: (HTMLElement | string | null)[] = [];
-      if (cartes && s.jeSuisLecteur) {
-        consigne.push(h("p", {}, "📖 ", h("b", {}, "C'est vous le lecteur."), ` Tirez une carte et lisez la question ET les choix à ${sel}. Gardez la réponse pour vous !`));
-        consigne.push(selecteurPoints());
-        if (s.joker) consigne.push(h("p", { class: "alerte" }, `🃏 ${sel} joue son joker : éliminez une mauvaise réponse à voix haute.`));
-      } else if (cartes) consigne.push(h("p", {}, `📖 ${lecteur} lit une carte à ${sel}.`));
-      if (s.etape === "parier") {
-        consigne.push(h("h2", {}, `${sel} va-t-il·elle trouver ?`));
-        consigne.push(h("div", { class: "rangee paris" },
-          h("button", { class: `pari ${s.monPari === true ? "on" : ""}`, onclick: () => agir({ t: "pari", sait: true }) }, "👍 Sait"),
-          h("button", { class: `pari ${s.monPari === false ? "on" : ""}`, onclick: () => agir({ t: "pari", sait: false }) }, "😅 Sèche")));
-        consigne.push(h("p", { class: "petit" }, `Pari gagné : +${J.GAINS.pari}. Vous pouvez changer d'avis tant que tout le monde n'a pas parié.`));
-      } else {
-        consigne.push(h("p", {}, `🤔 ${sel} réfléchit… Votre pari : `, h("b", {}, s.monPari === null ? "aucun" : s.monPari ? "sait" : "sèche")));
-        if (cartes && s.jeSuisLecteur) consigne.push(h("div", { class: "rangee paris" },
-          h("button", { class: "pari ok", onclick: () => agir({ t: "verdict", juste: true }) }, "✓ Juste"),
-          h("button", { class: "pari ko", onclick: () => agir({ t: "verdict", juste: false }) }, "✗ Faux")));
-      }
-      out.push(h("section", { class: "carte consigne" }, ...consigne));
-    }
-  } else {
-    if (!cartes && q) {
-      out.push(h("article", { class: "carte jeu" }, enteteCarte({ cat: q.cat!, points: q.points as 3 | 5 | 10, q: q.q!, image: q.image }),
-        h("div", { class: "choix-liste" }, (q.choix ?? []).map((t, n) => boutonChoix(n, t, {
-          disabled: true, class: `choix ${q.bonne === n ? "bon" : s.reponse === n ? "mauvais" : ""}`,
-        })))));
-    }
-    out.push(h("section", { class: "carte" },
-      h("p", { class: s.juste ? "verdict ok" : "verdict ko" }, s.juste ? `✓ ${sel} a trouvé ! +${s.points}` : `✗ ${sel} a séché${!cartes && q && q.bonne !== null ? ` : c'était ${LETTRES[q.bonne]}. ${sansPoint(q.choix![q.bonne])}` : ""}.`),
-      h("ul", { class: "revelation" }, (s.paris ?? []).map((p) => h("li", { class: p.sait === s.juste ? "vrai" : "" },
-        h("div", { class: "rev-texte" }, `${nomDe(v, p.cid)} pariait « ${p.sait ? "sait" : "sèche"} »`),
-        h("div", { class: "petit" }, p.sait === s.juste ? `gagné : +${J.GAINS.pari}` : "perdu"))))));
-  }
-  return out.filter((x): x is HTMLElement => !!x);
-}
-
-/* ---------- Fin ---------- */
 function rendreFin(v: J.Vue): void {
   const tries = [...v.joueurs].sort((a, b) => b.score - a.score);
   const medaille = (k: number) => ["🥇", "🥈", "🥉"][k] ?? `${k + 1}.`;
